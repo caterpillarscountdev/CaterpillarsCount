@@ -21,7 +21,6 @@
 				-webkit-appearance: none;
     				-moz-appearance: none;
     				appearance: none;
-				width:100%;
 				border:0px none transparent;
 				padding:20px;
 				font-size:20px;
@@ -35,6 +34,10 @@
 				filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#00ffd5', endColorstr='#00ff26',GradientType=1 );
 				border-bottom:4px solid rgba(0,0,0,.2);
 			}
+
+                        #panels button {
+				width:100%;
+                        }
 			
 			main button img{
 				height:28px;

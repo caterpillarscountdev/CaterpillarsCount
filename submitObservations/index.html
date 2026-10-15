@@ -125,7 +125,52 @@
 		     max-height:90%;
 		     overflow:scroll;
 		     background:rgba(0,0,0,0.9);
-		 }                 
+		 }
+
+		 #switch {
+		     color:#666;
+		     background:#eee;
+		     border-radius:5px;
+		     border-bottom:1px solid rgba(0,0,0,0.2);
+		     white-space:nowrap;
+		     margin-bottom:20px;
+		 }
+                 #switch.active {
+                     display:inline-block;
+                 }
+                 
+		 #switch button{
+		     color:inherit;
+		     cursor:pointer;
+		     outline:none;
+		     margin:0px;
+		     border:0px none transparent;
+		     border-radius:0px;
+		     padding:7px 15px;
+		     font-size:14px;
+		     background:transparent;
+		     display:inline-block;
+		     text-align:center;
+		     min-width:70px;
+		 }
+
+                 #switch button .sublabel {
+                     text-transform: none;
+                     font-size: smaller;
+                     font-weight: normal;
+                 }
+                 
+		 #switch button:last-of-type{
+		     margin-left:-4px;
+		 }
+		 #switch .active {
+		     background:rgba(0,0,0,.1);
+		     -webkit-box-shadow: inset 2px 2px 5px 0px rgba(0,0,0,0.17);
+		     -moz-box-shadow: inset 2px 2px 5px 0px rgba(0,0,0,0.17);
+		     box-shadow: inset 2px 2px 5px 0px rgba(0,0,0,0.17);
+		 }
+
+                 
                 </style>
 		<script>
 		 requireLogIn();
@@ -303,15 +348,28 @@
 		</header>
 		<main>
 			<div id="iconBar">
-				<img src="../images/submitObservationsIcon1.png" class="active panelIcon" id="siteIcon" onclick="accessPanel('site');"/>
-				<img src="../images/submitObservationsIcon2.png" class="panelIcon" id="arthropodIcon" onclick="accessPanel('arthropod');"/>
-				<img src="../images/submitObservationsIcon3.png" class="panelIcon" id="plantIcon" onclick="accessPanel('plant');"/>
+				<img src="../images/submitObservationsIcon1.png" class="active panelIcon" id="siteIcon" onclick="continueToPanel('site');"/>
+				<img src="../images/submitObservationsIcon2.png" class="panelIcon" id="arthropodIcon" onclick="continueToPanel('arthropod');"/>
+				<img src="../images/submitObservationsIcon3.png" class="panelIcon" id="plantIcon" onclick="continueToPanel('plant');"/>
 			</div>
 			<div style="display:none;"></div>
 			<div class="panel">
 				<h2>Submit Observations</h2>
 				<div class="tagline"></div>
 				<div class="content">
+                                  <div class="centeredText">
+                                    <div id="switch" class="active">
+                                      <button class="active" id="siteMonitoring">
+                                        Site Survey
+                                        <div class="sublabel">Sites with tagged branch codes</div>
+                                      </button>
+                                      <button id="branchMonitoring">
+                                        Branch Survey
+                                        <div class="sublabel">Branches not at registered sites</div>
+                                        
+                                      </button>
+                                    </div>
+                                  </div>
 					<div id="loggedIn">
 						<div id="panels">
 							<div id="site">

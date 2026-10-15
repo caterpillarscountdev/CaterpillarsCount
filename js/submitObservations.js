@@ -718,6 +718,7 @@ function showNotifyOfflineSubmit() {
 					}
 				}
 			}
+
 			async function accessPanel(secondPanelID){
 				//once a user is logged in, this function allows them to switch between "site", "arthropod", and "plant" panels.
 				if(!switchingToPanel){
