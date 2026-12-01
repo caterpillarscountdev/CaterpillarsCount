@@ -371,7 +371,7 @@
 				color:#444;
 			}
 			
-			#arthropod, #plant{
+			#arthropod, #plant, #siteless, #location {
 				display:none;
 			}
 			

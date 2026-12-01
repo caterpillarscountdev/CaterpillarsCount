@@ -619,12 +619,33 @@ function startTimer(el, secs) {
 function pauseTimer() {
   $("#arthropod .timer")[0].click();
 }
-			
-			var switchingToPanel = false;
-			var currentPanelID = "site";
-                        var sitelessSurvey = false;
 
-                        async function continueToPanel(secondPanelID, force){
+var switchingToPanel = false;
+var currentPanelID = "site";
+var sitelessSurvey = false;
+
+function setSitelessSurvey(on) {
+  sitelessSurvey = on;
+  if (sitelessSurvey) {
+    $("#siteMonitoring")[0].className = '';
+    $("#branchMonitoring")[0].className = 'active';
+    $("#siteIcon").hide();
+    $("#plantIcon").hide();
+    $("#sitelessIcon").show();
+    $("#locationIcon").show();
+    document.getElementById("continueToPlantButton").dataset.next = "location";
+  } else {
+    $("#siteMonitoring")[0].className = 'active';
+    $("#branchMonitoring")[0].className = '';
+    $("#siteIcon").show();
+    $("#plantIcon").show();
+    $("#sitelessIcon").hide();
+    $("#locationIcon").hide();
+    document.getElementById("continueToPlantButton").dataset.next = "plant";
+  }
+}
+
+async function continueToPanel(secondPanelID, force){
                           var haveNet = await haveInternet()
                           if(!haveNet) {
                             $("#plantSpecies").attr('placeholder', 'offline? leave this blank to use site plant data');
@@ -644,14 +665,11 @@ function pauseTimer() {
                                               return continueToPanel("siteless")
                                             }
                                             switchPanel(secondPanelID);
-                                            sitelessSurvey = false;
-                                            $("#siteMonitoring")[0].className = 'active';
-                                            $("#branchMonitoring")[0].className = '';
+                                            setSitelessSurvey(false);
                                           } else if(secondPanelID == 'siteless') {
+                                            $("#switch").show();
                                             switchPanel(secondPanelID);
-                                            sitelessSurvey = true;
-                                            $("#siteMonitoring")[0].className = '';
-                                            $("#branchMonitoring")[0].className = 'active';
+                                            setSitelessSurvey(true);
 					    attachAutoCompleteToInput($("#plantSpeciesSiteless"), plantSpeciesList);
                                             
                                           } else if(secondPanelID == "arthropod"){
@@ -740,17 +758,21 @@ function pauseTimer() {
 							}
                                             }
 					  }
-						else if(secondPanelID == "plant"){
-                                                  $("#switch").hide();
-						  //check arthropod
-						  //no need to check. just proceed
-						  var plantIsAccessible = $("#plantIcon")[0].className.indexOf("accessible") > -1;
-							
-						  if(!plantIsAccessible){
-						    attachAutoCompleteToInput($("#plantSpecies"), plantSpeciesList);
-						  }
-                                                  switchPanel(secondPanelID);
-						}
+					  else if(secondPanelID == "plant"){
+                                            $("#switch").hide();
+					    //check arthropod
+					    //no need to check. just proceed
+					    var plantIsAccessible = $("#plantIcon")[0].className.indexOf("accessible") > -1;
+					    
+					    if(!plantIsAccessible){
+					      attachAutoCompleteToInput($("#plantSpecies"), plantSpeciesList);
+					    }
+                                            switchPanel(secondPanelID);
+					  }
+                                          else if(secondPanelID == "location") {
+                                            $("#switch").hide();
+                                            switchPanel(secondPanelID);
+                                          }
 					}
 				}
 			}
@@ -782,9 +804,6 @@ function switchPanel(secondPanelID) {
 }
 
 function panelIcon(panelID) {
-  if (panelID == 'siteless') {
-    panelID = 'site'
-  }
   return $("#" + panelID + "Icon")[0]
 }
 
