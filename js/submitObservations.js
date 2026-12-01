@@ -587,8 +587,11 @@ function showNotifyOfflineSubmit() {
 		 var coniferSpeciesList;
                  getConiferSpeciesList().then((v) => coniferSpeciesList = v );
 
+var timerHandle;
 function startTimer(el, secs) {
-  var t
+  if (timerHandle) {
+    clearTimeout(timerHandle);
+  }
   var paused = false;
   function tick() {
     var disp = new Date(secs * 1000).toISOString().substring(15, 19);
@@ -599,7 +602,7 @@ function startTimer(el, secs) {
     }
   }
   function tock() {
-    t = setTimeout(tick, 1000);
+    timerHandle = setTimeout(tick, 1000);
   }
   el.onclick = () => {
     paused = !paused;
@@ -607,7 +610,7 @@ function startTimer(el, secs) {
     if (!paused) {
       tock();
     } else {
-      clearTimeout(t);
+      clearTimeout(timerHandle);
     }
   }
   tock();
@@ -632,10 +635,10 @@ function pauseTimer() {
 					if(secondPanelID != currentPanelID){
 					  switchingToPanel = true;
 					  $("#clearInteractionBlock")[0].style.display = "block";
-                                          
+
                                           if (secondPanelID == "site") {
                                             $("#switch").show();
-                                            if (!force || sitelessSurvey) {
+                                            if (!force && sitelessSurvey) {
                                               // Then site panel icon is for siteless
                                               switchingToPanel = false;
                                               return continueToPanel("siteless")
