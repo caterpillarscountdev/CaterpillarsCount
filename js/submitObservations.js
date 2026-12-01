@@ -587,10 +587,41 @@ function showNotifyOfflineSubmit() {
 		 var coniferSpeciesList;
                  getConiferSpeciesList().then((v) => coniferSpeciesList = v );
 
+function startTimer(el, secs) {
+  var t
+  var paused = false;
+  function tick() {
+    var disp = new Date(secs * 1000).toISOString().substring(15, 19);
+    el.textContent = disp
+    if (!paused && secs > 0) {
+      secs--;
+      tock()
+    }
+  }
+  function tock() {
+    t = setTimeout(tick, 1000);
+  }
+  el.onclick = () => {
+    paused = !paused;
+    el.classList.toggle("paused")
+    if (!paused) {
+      tock();
+    } else {
+      clearTimeout(t);
+    }
+  }
+  tock();
+}
+
+function pauseTimer() {
+  $("#arthropod .timer")[0].click();
+}
 			
 			var switchingToPanel = false;
 			var currentPanelID = "site";
-			async function continueToPanel(secondPanelID){
+                        var sitelessSurvey = false;
+
+                        async function continueToPanel(secondPanelID, force){
                           var haveNet = await haveInternet()
                           if(!haveNet) {
                             $("#plantSpecies").attr('placeholder', 'offline? leave this blank to use site plant data');
@@ -599,9 +630,52 @@ function showNotifyOfflineSubmit() {
 				//once a user is logged in, this function allows them to switch between "site", "arthropod", and "plant" panels.
 				if(!switchingToPanel){
 					if(secondPanelID != currentPanelID){
-						switchingToPanel = true;
-						$("#clearInteractionBlock")[0].style.display = "block";
-						if(secondPanelID == "arthropod"){
+					  switchingToPanel = true;
+					  $("#clearInteractionBlock")[0].style.display = "block";
+                                          
+                                          if (secondPanelID == "site") {
+                                            $("#switch").show();
+                                            if (!force || sitelessSurvey) {
+                                              // Then site panel icon is for siteless
+                                              switchingToPanel = false;
+                                              return continueToPanel("siteless")
+                                            }
+                                            switchPanel(secondPanelID);
+                                            sitelessSurvey = false;
+                                            $("#siteMonitoring")[0].className = 'active';
+                                            $("#branchMonitoring")[0].className = '';
+                                          } else if(secondPanelID == 'siteless') {
+                                            switchPanel(secondPanelID);
+                                            sitelessSurvey = true;
+                                            $("#siteMonitoring")[0].className = '';
+                                            $("#branchMonitoring")[0].className = 'active';
+					    attachAutoCompleteToInput($("#plantSpeciesSiteless"), plantSpeciesList);
+                                            
+                                          } else if(secondPanelID == "arthropod"){
+                                            $("#switch").hide();
+                                            if (sitelessSurvey) {
+					      var errors = "";
+					      $("#timeSiteless")[0].value = getFormattedTime($("#timeSiteless")[0].value, false);
+					      if($("#timeSiteless")[0].value == ""){
+						errors += "Enter a valid time (for example: 1:00 pm). ";
+					      }
+					      $("#dateSiteless")[0].value = getFormattedDate($("#dateSiteless")[0].value);
+					      if($("#dateSiteless")[0].value == ""){
+						errors += "Enter a valid date. ";
+					      }
+					      
+					      if(errors.length > 0){
+						switchingToPanel = false;
+						queueNotice("error", errors);
+						$("#clearInteractionBlock")[0].style.display = "none";
+					      } else {
+                                                switchPanel(secondPanelID);
+                                              }
+                                              $("#arthropod .subtagline").show()
+                                              startTimer($("#arthropod .timer")[0], 180);
+                                              
+                                            } else {
+                                              $("#arthropod .subtagline").hide()
 							//check site
 							//check client side
 							var errors = "";
@@ -634,20 +708,7 @@ function showNotifyOfflineSubmit() {
 							  $.post("/php/verifySitePassword.php", authParams({code:$("#plantCode")[0].value, password:$("#sitePassword")[0].value}), function(data){
 									//success
 									if(data.indexOf("true") == 0){
-										$("#" + currentPanelID + "Icon")[0].className = "accessible panelIcon";
-										$("#" + secondPanelID + "Icon")[0].className = "active panelIcon";
-							
-										scrollToElement($('#iconBar'));
-									
-										var firstPanel = $("#" + currentPanelID)[0];
-										var secondPanel = $("#" + secondPanelID)[0];
-										$(firstPanel).stop().fadeOut(300, function(){
-											$("#clearInteractionBlock")[0].style.display = "none";
-											$(secondPanel).stop().fadeIn(300, function(){
-												currentPanelID = secondPanelID;
-												switchingToPanel = false;
-											});
-										});
+                                                                          switchPanel(secondPanelID);
 									}
 									else{
 										switchingToPanel = false;
@@ -672,168 +733,58 @@ function showNotifyOfflineSubmit() {
 							}
 							else{
 								//if no internet, settle for client side checking and proceed
-								$("#" + currentPanelID + "Icon")[0].className = "accessible panelIcon";
-								$("#" + secondPanelID + "Icon")[0].className = "active panelIcon";
-									
-								scrollToElement($('#iconBar'));
-										
-								var firstPanel = $("#" + currentPanelID)[0];
-								var secondPanel = $("#" + secondPanelID)[0];
-								$(firstPanel).stop().fadeOut(300, function(){
-									$("#clearInteractionBlock")[0].style.display = "none";
-									$(secondPanel).stop().fadeIn(300, function(){
-										currentPanelID = secondPanelID;
-										switchingToPanel = false;
-									});
-								});
+                                                          switchPanel(secondPanelID)
 							}
-						}
+                                            }
+					  }
 						else if(secondPanelID == "plant"){
-							//check arthropod
-							//no need to check. just proceed
-							var plantIsAccessible = $("#plantIcon")[0].className.indexOf("accessible") > -1;
+                                                  $("#switch").hide();
+						  //check arthropod
+						  //no need to check. just proceed
+						  var plantIsAccessible = $("#plantIcon")[0].className.indexOf("accessible") > -1;
 							
-							$("#" + currentPanelID + "Icon")[0].className = "accessible panelIcon";
-							$("#" + secondPanelID + "Icon")[0].className = "active panelIcon";
-							
-							scrollToElement($('#iconBar'));
-								
-							var firstPanel = $("#" + currentPanelID)[0];
-							var secondPanel = $("#" + secondPanelID)[0];
-							$(firstPanel).stop().fadeOut(300, function(){
-								$("#clearInteractionBlock")[0].style.display = "none";
-								$(secondPanel).stop().fadeIn(300, function(){
-									currentPanelID = secondPanelID;
-									switchingToPanel = false;
-									if(!plantIsAccessible){
-										attachAutoCompleteToInput($("#plantSpecies"), plantSpeciesList);
-									}
-								});
-							});
-						}
-						else{
-							$("#clearInteractionBlock")[0].style.display = "none";
-							switchingToPanel = false;
+						  if(!plantIsAccessible){
+						    attachAutoCompleteToInput($("#plantSpecies"), plantSpeciesList);
+						  }
+                                                  switchPanel(secondPanelID);
 						}
 					}
 				}
 			}
 
-			async function accessPanel(secondPanelID){
-				//once a user is logged in, this function allows them to switch between "site", "arthropod", and "plant" panels.
-				if(!switchingToPanel){
-					if(secondPanelID != currentPanelID){
-						switchingToPanel = true;
-						$("#clearInteractionBlock")[0].style.display = "block";
-						if($("#" + secondPanelID + "Icon")[0].className.indexOf("accessible") == -1){
-							queueNotice("error", "The " + secondPanelID + " information section is not yet accessible. Please continue the form in order.");
-							switchingToPanel = false;
-							$("#clearInteractionBlock")[0].style.display = "none";
-							return false;
-						}
-						
-						if(currentPanelID == "site"){
-							//check site
-							//check client side
-							var errors = "";
-							if($("#plantCode")[0].value.length == 0 || !/^[a-z]+$/i.test($("#plantCode")[0].value)){
-								errors += "Invalid survey location code. ";
-							}
-							if($("#sitePasswordGroup")[0].style.display != "none" && ($("#sitePassword")[0].value.length < 4 || $("#sitePassword")[0].value.indexOf(" ") > -1)){
-								errors += "Invalid site password. ";
-							}
-							if($("#site .dualOptionButton")[0].style.backgroundColor == ""){
-								errors += "Select an observation method. ";
-							}
-							$("#time")[0].value = getFormattedTime($("#time")[0].value, false);
-							if($("#time")[0].value == ""){
-								errors += "Enter a valid time (for example: 1:00 pm). ";
-							}
-							$("#date")[0].value = getFormattedDate($("#date")[0].value);
-							if($("#date")[0].value == ""){
-								errors += "Enter a valid date. ";
-							}
-						
-							if(errors.length > 0){
-								switchingToPanel = false;
-								queueNotice("error", errors);
-								$("#clearInteractionBlock")[0].style.display = "none";
-							}
-							else if(await haveInternet()){
-								//check server side
-							  $.post("/php/verifySitePassword.php", authParams({code:$("#plantCode")[0].value, password:$("#sitePassword")[0].value}), function(data){
-									//success
-									if(data.indexOf("true") == 0){
-										$("#" + currentPanelID + "Icon")[0].className = "accessible panelIcon";
-										$("#" + secondPanelID + "Icon")[0].className = "active panelIcon";
-							
-										scrollToElement($('#iconBar'));
-										
-										var firstPanel = $("#" + currentPanelID)[0];
-										var secondPanel = $("#" + secondPanelID)[0];
-										$(firstPanel).stop().fadeOut(300, function(){
-											$("#clearInteractionBlock")[0].style.display = "none";
-											$(secondPanel).stop().fadeIn(300, function(){
-												currentPanelID = secondPanelID;
-												switchingToPanel = false;
-											});
-										});
-									}
-									else{
-										switchingToPanel = false;
-										$("#clearInteractionBlock")[0].style.display = "none";
-										var siteInformationError = data.replace("false|", "");
-										queueNotice("error", siteInformationError);
-										if(siteInformationError == "Your log in dissolved. Maybe you logged in on another device."){
-											logOut();
-										}
-									}
-								})
-								.fail(function(){
-									//error
-									switchingToPanel = false;
-									$("#clearInteractionBlock")[0].style.display = "none";
-									queueNotice("error", "Your request did not process. You may have a weak internet connection, or our servers might be busy. Please try again.");
-								});
-							}
-							else{
-								//if no internet, settle for client side checking and proceed
-								$("#" + currentPanelID + "Icon")[0].className = "accessible panelIcon";
-								$("#" + secondPanelID + "Icon")[0].className = "active panelIcon";
-									
-								scrollToElement($('#iconBar'));
-										
-								var firstPanel = $("#" + currentPanelID)[0];
-								var secondPanel = $("#" + secondPanelID)[0];
-								$(firstPanel).stop().fadeOut(300, function(){
-									$("#clearInteractionBlock")[0].style.display = "none";
-									$(secondPanel).stop().fadeIn(300, function(){
-										currentPanelID = secondPanelID;
-										switchingToPanel = false;
-									});
-								});
-							}
-						}
-						else{
-							//no checking required if theres no chance you changed site info panel
-							$("#" + currentPanelID + "Icon")[0].className = "accessible panelIcon";
-							$("#" + secondPanelID + "Icon")[0].className = "active panelIcon";
-				
-							scrollToElement($('#iconBar'));
-						
-							var firstPanel = $("#" + currentPanelID)[0];
-							var secondPanel = $("#" + secondPanelID)[0];
-							$(firstPanel).stop().fadeOut(300, function(){
-								$("#clearInteractionBlock")[0].style.display = "none";
-								$(secondPanel).stop().fadeIn(300, function(){
-									currentPanelID = secondPanelID;
-									switchingToPanel = false;
-								});
-							});
-						}
-					}
-				}
-			}
+function checkPanelAccessible(secondPanelID) {
+  if(panelIcon(secondPanelID).className.indexOf("accessible") == -1){
+    queueNotice("error", "The " + secondPanelID + " information section is not yet accessible. Please continue the form in order.");
+    switchingToPanel = false;
+    $("#clearInteractionBlock")[0].style.display = "none";
+    return false;
+  }
+  return true;
+}
+
+function switchPanel(secondPanelID) {
+  panelIcon(currentPanelID).className = "accessible panelIcon";
+  panelIcon(secondPanelID).className = "active accessible panelIcon";
+  scrollToElement($('#iconBar'));
+  
+  var firstPanel = $("#" + currentPanelID)[0];
+  var secondPanel = $("#" + secondPanelID)[0];
+  $(firstPanel).stop().fadeOut(300, function(){
+    $("#clearInteractionBlock")[0].style.display = "none";
+    $(secondPanel).stop().fadeIn(300);
+    currentPanelID = secondPanelID;
+    switchingToPanel = false;
+    
+  });
+}
+
+function panelIcon(panelID) {
+  if (panelID == 'siteless') {
+    panelID = 'site'
+  }
+  return $("#" + panelID + "Icon")[0]
+}
+
 			function accessPanelBlindly(secondPanelID){
 				//once a user is logged in, this function allows them to switch between "site", "arthropod", and "plant" panels.
 				if(!switchingToPanel){
@@ -2097,9 +2048,10 @@ function showNotifyOfflineSubmit() {
 				$("#plantIcon")[0].className = "panelIcon";
 			}
 			
-			function autosetDateAndTimeInputs(){
-				$('#time')[0].value = getTime(true);
-				$('#date')[0].value = getDate(true);
+			function autosetDateAndTimeInputs(siteless){
+                          var suffix = siteless ? 'Siteless': '';
+				$('#time'+suffix)[0].value = getTime(true);
+				$('#date'+suffix)[0].value = getDate(true);
 			}
 			
 			function populateSites(){

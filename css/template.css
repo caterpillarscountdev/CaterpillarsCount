@@ -435,11 +435,20 @@
 				text-align:center;
 				color:#555;
 				font-size:22px;
-				margin-bottom:40px;
 				max-width:1000px;
 				margin:auto;
 				margin-bottom:40px;
 			}
+			main .subtagline{
+				font-family: 'Roboto Slab', serif;
+				text-align:center;
+				color:#555;
+				font-size:18px;
+				max-width:1000px;
+				margin:auto;
+				margin-top:20px;
+			}
+                        
 			
 			main .panel .content{
 				width:100%;

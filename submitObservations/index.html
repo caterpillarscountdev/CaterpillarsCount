@@ -348,7 +348,7 @@
 		</header>
 		<main>
 			<div id="iconBar">
-				<img src="../images/submitObservationsIcon1.png" class="active panelIcon" id="siteIcon" onclick="continueToPanel('site');"/>
+				<img src="../images/submitObservationsIcon1.png" class="active accessible panelIcon" id="siteIcon" onclick="continueToPanel('site');"/>
 				<img src="../images/submitObservationsIcon2.png" class="panelIcon" id="arthropodIcon" onclick="continueToPanel('arthropod');"/>
 				<img src="../images/submitObservationsIcon3.png" class="panelIcon" id="plantIcon" onclick="continueToPanel('plant');"/>
 			</div>
@@ -359,11 +359,11 @@
 				<div class="content">
                                   <div class="centeredText">
                                     <div id="switch" class="active">
-                                      <button class="active" id="siteMonitoring">
+                                      <button class="active" id="siteMonitoring" onclick="continueToPanel('site', true)">
                                         Site Survey
                                         <div class="sublabel">Sites with tagged branch codes</div>
                                       </button>
-                                      <button id="branchMonitoring">
+                                      <button id="branchMonitoring" onclick="continueToPanel('siteless')">
                                         Branch Survey
                                         <div class="sublabel">Branches not at registered sites</div>
                                         
@@ -443,15 +443,98 @@
 									</table>
 								</div>
 
-								<button id="continueToArthropodButton" onclick="if(tap()){continueToPanel('arthropod');}">Continue</button>
+								<button id="continueToArthropodButtonSiteless" onclick="if(tap()){continueToPanel('arthropod');}">Continue</button>
 								<div class="spacer"></div>
 								<div class="spacer"></div>
 							</div>
 
+							<div id="siteless">
+							  <div class="tagline">Step 1: Branch Information.
+                                                            <div class="subtagline">As a reminder, surveys should be completed on woody vegetation like trees and shrubs.</div>
+                                                          </div>
+
+							  <div class="group" id="sitelessPhotoGroup">
+							    <div class="observationFieldTitle">Leaf Photo:</div>
+							    <div class="fileInputHolder" id="leafFileInputHolder" onclick="$('#leafImageFile')[0].click();">
+							      <input type="file" style="display:none;" id="leafImageFile" onchange="if(this.files.length == 1){if(jQuery.isFunction(showUploadedImageFromFile)){showUploadedImageFromFile(this.files[0]);}}else if(this.files.length > 1){queueNotice('error', 'You may only upload one picture of a leaf.');}"/>
+							      <div class="uploadedLeafImage" style="background-image:url('#');">
+								<div id="uploadedLeafImageGrayOutCover" onclick="event.stopPropagation();"></div>
+							      </div>
+							      <div id="uploadLeafPicture">
+								First, please take a clear picture of a single leaf on the branch you will survey.
+								<img class="snapIcon" src="../images/camera.png"/>
+							      </div>
+                                                              
+							    </div>
+							    <div id="fileInputRemoveLink">
+							      <div onclick="removeUploadedFile();">Remove</div>
+							    </div>
+							    <div class="observationFieldTitle">Branch photo:</div>
+							    <div class="fileInputHolder" id="branchFileInputHolder" onclick="$('#branchImageFile')[0].click();">
+							      <input type="file" style="display:none;" id="branchImageFile" onchange="if(this.files.length == 1){if(jQuery.isFunction(showUploadedImageFromFile)){showUploadedImageFromFile(this.files[0]);}}else if(this.files.length > 1){queueNotice('error', 'You may only upload one picture of a leaf.');}"/>
+							      <div class="uploadedBranchImage" style="background-image:url('#');">
+								<div id="uploadedBranchImageGrayOutCover" onclick="event.stopPropagation();"></div>
+							      </div>
+							      <div id="uploadBranchPicture">
+								Next, take a picture showing the entire branch you will survey.
+								<img class="snapIcon" src="../images/camera.png"/>
+							      </div>
+                                                              
+							    </div>
+							    <div id="fileInputRemoveLink">
+							      <div onclick="removeUploadedFile();">Remove</div>
+							    </div>
+							  </div>
+							  <div class="group">
+								  <div class="observationFieldTitle">Plant species: <span id="offlinePlantSpeciesNotes"></span></div>
+									<input type="text" id="plantSpeciesSiteless" placeholder="Do you know what plant species this is? No problem if not!" oninput="setCustomPlantSpeciesConfirmed(false);" onclick="if(this.readOnly){this.blur();queueNotice('alert', 'The creator of this site has locked in this plant\'s species, so there\'s no need for you to worry about it.');}" onblur="if($('.ui-autocomplete').has(currentElement).length > 0){this.value = $(currentElement).text();this.focus();}else if(!this.readOnly && this.value.replace(/ /g, '') != '' && !inArrayIgnoreCaseAndWhitespace(this.value, plantSpeciesList) && !customPlantSpeciesConfirmed){promptConfirm('&quot;' + this.value + '&quot; is not a species name in our database. Are you sure this is the correct name and spelling of your tree species?', 'Try again.', 'Continue. I am sure!', function(){document.getElementById('plantSpecies').focus();document.getElementById('plantSpecies').select();}, function(){setCustomPlantSpeciesConfirmed(true);});setTimeout(function(){for(var i = 1; i < $('#plant input').length; i++){$('#plant input').eq(i).blur();}},1);}"/>
+								</div>
+								<table id="setIsConiferSiteless" class="checkboxTable">
+								  <tr onclick="var chk=$(this).find('.checkbox');toggleCheckbox(chk); setConiferInputs(checkboxIsChecked(chk));">
+								    <td><div class="checkbox" id="offlineConiferSiteless"></div></td>
+								    <td>This tree has needles, not leaves.</td>
+                                                                  </tr>
+								</table>
+								<div class="group">
+									<div class="half">
+										<div class="observationFieldTitle">Date of survey:</div>
+										<input type="text" id="dateSiteless" onclick="this.select();if($('#timeSiteless')[0].value == '' && $('#dateSiteless')[0].value == ''){autosetDateAndTimeInputs(true);}" onblur="if(pastDate(this.value) !== false){promptConfirm('You have entered a date from the past. Are you sure this survey is from ' + pastDate(this.value) + ' and not from today?', 'Oops.', 'Yes, I am sure!', function(){$('#date')[0].value = '';}, function(){$('#date')[0].value = getFormattedDate($('#date')[0].value);});}else{this.value = getFormattedDate(this.value);}" placeholder="M/D/Y"/>
+									</div>
+									<div class="half">
+										<div class="observationFieldTitle">Time of survey:</div>
+										<input type="text" id="timeSiteless" onclick="this.select();" onblur="this.value = getFormattedTime(this.value, true);" placeholder="H:M am/pm"/>
+									</div>
+									<div class="clearBoth"></div>
+								</div>
+
+								<div class="group">
+									<div class="observationFieldTitle">Notes:</div>
+									<div class="textareaHolder">
+										<textarea id="siteNotesSiteless" onfocus="expandTextarea(this);" onblur="compressTextarea(this);"></textarea>
+										<div class="textareaOtherLinesCover"></div>
+									</div>
+									<table class="checkboxTable">
+										<tr onclick="toggleCheckbox($(this).find('.checkbox'));">
+											<td><div class="checkbox" id="wetLeavesCheckboxSiteless"></div></td>
+											<td>wet <span id="leavesText">leaves</span></td>
+											<td onclick="event.stopPropagation();queueNotice('alert', 'Are the ' + ($('#coniferInputsSiteless')[0].style.display == 'block' ? 'needles' : 'leaves') + ' on the plant you\'re surveying wet from dew or rain?');"><img src="../images/question.png"/></td>
+										<tr>
+									</table>
+								</div>
+
+								<button id="continueToArthropodButton" onclick="if(tap()){continueToPanel('arthropod', true);}">Continue</button>
+								<div class="spacer"></div>
+								<div class="spacer"></div>
+							</div>
+                                                  
 
 
 							<div id="arthropod">
-								<div class="tagline">Step 2: Arthropod Information</div>
+							  <div class="tagline">Step 2: Arthropod Information
+                                                            <div class="subtagline">Take 3 minutes to check about 50 leaves on this plant.<br>Pause to record any arthropods you find.
+                                                              <div class="timer">3:00</div>
+                                                            </div>
+                                                          </div>
 
 								<div id="arthropodCards"></div>
 
@@ -459,12 +542,12 @@
 									<div class="group" id="addAnArthropodButtonGroup">
 										<div class="observationFieldTitle" id="moreArthropodsQuestion">Did you find any arthropods?</div>
 										<div class="dualOptionButtons">
-											<button class="dualOptionButton" onclick="if(tap()){selectDualOptionButton(this);signalNewData();showArthropodFormDiv();}">Yes</button>
+											<button class="dualOptionButton" onclick="if(tap()){pauseTimer();selectDualOptionButton(this);signalNewData();showArthropodFormDiv();}">Yes</button>
 											<button class="dualOptionButton activeDualOptionButton" onclick="if(tap()){selectDualOptionButton(this);}">No</button>
 											<div class="clearBoth"></div>
 										</div>
 									</div>
-									<button onclick="if(tap()){signalNewData();showArthropodFormDiv();}" id="addAnotherArthropodButton">Add more arthropods</button>
+									<button onclick="if(tap()){pauseTimer(); signalNewData();showArthropodFormDiv();}" id="addAnotherArthropodButton">Add more arthropods</button>
 									<button onclick="if(tap()){continueToPanel('plant');}" id="continueToPlantButton">Continue</button>
 								</div>
 
@@ -590,8 +673,8 @@
 									</div>
 
 									<div>
-										<button class="half" style="background:#ff7d7d;" onclick="if(tap()){hideArthropodFormDiv();}">Cancel</button>
-										<button class="half" style="background:#7dcbff;" onclick="if(tap() && saveArthropodData()){hideArthropodFormDiv();}">Save</button>
+										<button class="half" style="background:#ff7d7d;" onclick="if(tap()){pauseTimer(); hideArthropodFormDiv();}">Cancel</button>
+										<button class="half" style="background:#7dcbff;" onclick="if(tap() && saveArthropodData()){pauseTimer(); hideArthropodFormDiv();}">Save</button>
 										<div class="clearBoth"></div>
 									</div>
 								</div>
