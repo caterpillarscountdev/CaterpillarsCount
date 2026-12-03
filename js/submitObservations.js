@@ -55,6 +55,7 @@ function showNotifyOfflineSubmit() {
                             $("#plantCode").val(window.location.search.slice(plantCode+10, plantCode+13)).trigger("input");
                           }
                           loadSurveyFlaggingRules();
+                          checkSurveyKind();
 			});
 			function tap(){
 				return !hasMoved;
@@ -623,6 +624,17 @@ function pauseTimer() {
 var switchingToPanel = false;
 var currentPanelID = "site";
 var sitelessSurvey = false;
+
+function checkSurveyKind() {
+  let kind = queryParam('kind');
+  let last = window.localStorage.getItem('surveyKind');
+  if (!kind && last) {
+    kind = last;
+  }
+  if (kind) {
+    continueToPanel(kind, true);
+  }
+}
 
 function setSitelessSurvey(on) {
   sitelessSurvey = on;

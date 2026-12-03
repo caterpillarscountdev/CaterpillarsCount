@@ -729,3 +729,7 @@ function authParams(data) {
   return data
 }
 
+function queryParam(key) {
+  let u = new URL(window.location);
+  return u.searchParams.get(key);
+}

@@ -314,11 +314,6 @@
 		<script>
 		 requireLogIn();
 
-                 function queryParam(key) {
-                     let u = new URL(window.location);
-                     return u.searchParams.get(key);
-                 }
-
                  let siteID = queryParam('s');
                  let userGroupID = queryParam('g');
                  let sites = null;
